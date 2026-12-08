@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peygamberimizin Doğduğu Çevre - Etkileşimli Oyun</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Eğlenceli ve okunaklı çocuk fontu) & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome İkonlar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js Ses Efektleri -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fdf8ec 0%, #f7e6c4 45%, #e6c280 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            position: relative;
+        }
+        h1, h2, h3, .game-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* İslam Sanatı 8 Köşeli Yıldız (Rub el Hizb) Arka Plan Dokusu */
+        .islamic-pattern-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2392400e' stroke-width='1.5'%3E%3Crect x='25' y='25' width='50' height='50'/%3E%3Crect x='25' y='25' width='50' height='50' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='12'/%3E%3Cpath d='M50 0 L50 15 M50 85 L50 100 M0 50 L15 50 M85 50 L100 50'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 90px 90px;
+        }
+
+        /* Süzülen Dönem Sembolleri (Hilal, Yıldız, Kandil, Hurma) */
+        @keyframes sway-slow {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-sway {
+            animation: sway-slow 4.5s ease-in-out infinite;
+        }
+
+        /* Özel Çöl ve Yıldız Animasyonları */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            70% { transform: scale(1.1); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+
+        /* Kamera Aynalama */
+        #webcam {
+            transform: scaleX(-1);
+            object-fit: cover;
+        }
+
+        /* İlerleme Halkası / Barı */
+        .choice-zone {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .choice-zone.active-left {
+            transform: scale(1.06);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.85);
+            border-color: #22c55e;
+        }
+        .choice-zone.active-right {
+            transform: scale(1.06);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.85);
+            border-color: #ef4444;
+        }
+
+        /* Özel Buton Stili */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        /* Konfeti Parçacıkları */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-6 text-slate-800">
+
+    <!-- İslam Medeniyeti Geometrik Arka Plan Dokusu ve Hicaz Sembolleri -->
+    <div class="islamic-pattern-bg"></div>
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Sol Üst Zarif Kandil & Hilal -->
+        <svg class="w-24 h-36 text-amber-800/20 absolute top-16 left-4 sm:left-10 animate-sway" viewBox="0 0 100 150" fill="currentColor">
+            <line x1="50" y1="0" x2="50" y2="30" stroke="currentColor" stroke-width="3"/>
+            <path d="M35,30 L65,30 L75,55 L65,105 L35,105 L25,55 Z" fill="none" stroke="currentColor" stroke-width="4"/>
+            <circle cx="50" cy="68" r="10"/>
+            <path d="M40,105 L60,105 L50,125 Z"/>
+        </svg>
+        <!-- Sağ Üst Hilal ve Yıldız -->
+        <svg class="w-28 h-28 text-amber-800/20 absolute top-20 right-4 sm:right-12 animate-sway" style="animation-delay: 1.5s;" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M55,15 A35,35 0 1,0 85,68 A28,28 0 1,1 55,15 Z"/>
+            <polygon points="72,28 75,36 83,36 77,41 79,49 72,44 65,49 67,41 61,36 69,36"/>
+        </svg>
+        <!-- Sol Alt Hurma ve Çöl Tepesi Silüeti -->
+        <svg class="w-40 h-40 text-amber-900/15 absolute bottom-2 left-2" viewBox="0 0 160 160" fill="currentColor">
+            <path d="M45,150 Q40,100 52,65" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M52,65 Q20,55 8,75 M52,65 Q25,40 5,48 M52,65 Q82,45 100,65 M52,65 Q78,35 95,45" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M0,150 Q60,115 140,150 Z"/>
+        </svg>
+        <!-- Sağ Alt Kâbe ve Kubbe Silüeti -->
+        <svg class="w-44 h-40 text-amber-900/15 absolute bottom-2 right-2" viewBox="0 0 180 160" fill="currentColor">
+            <rect x="75" y="75" width="55" height="55" rx="3"/>
+            <rect x="75" y="88" width="55" height="6" fill="#fef3c7"/>
+            <path d="M20,130 Q100,105 175,130 L175,160 L20,160 Z"/>
+        </svg>
+    </div>
+
+    <!-- Üst Bilgi Çubuğu (Header) -->
+    <header class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-2 border-amber-400 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-700 to-teal-600 flex items-center justify-center text-amber-200 text-2xl shadow-md border border-amber-300">
+                <!-- Özel Kâbe SVG İkonu -->
+                <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
+                    <rect x="6" y="7" width="24" height="23" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+                    <rect x="6" y="12" width="24" height="3.5" fill="#fbbf24"/>
+                    <rect x="20" y="18" width="4" height="7" rx="0.5" fill="#fbbf24"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-2xl font-bold text-amber-950 leading-tight">Peygamberimizin Doğduğu Çevre</h1>
+                <p class="text-xs sm:text-sm text-emerald-800 font-semibold">5. Sınıf Peygamberimizin Hayatı • Hicaz Yolculuğu</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4">
+            <!-- Öğrenci Adı Rozeti -->
+            <div id="studentBadge" class="hidden bg-amber-100 border-2 border-amber-400 px-3 py-1.5 rounded-2xl items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-user-graduate text-amber-700"></i>
+                <span id="studentNameDisplay" class="font-bold text-amber-950 text-xs sm:text-sm">Öğrenci</span>
+            </div>
+
+            <!-- Ses Aç/Kapat -->
+            <button id="soundToggle" class="w-10 h-10 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center transition shadow-sm" title="Ezgi ve Sesleri Aç/Kapat">
+                <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+            </button>
+
+            <!-- Puan Göstergesi -->
+            <div class="bg-emerald-100 border-2 border-emerald-400 px-4 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-star text-yellow-500 text-lg"></i>
+                <span class="font-bold text-emerald-900 text-base sm:text-lg"><span id="scoreDisplay">0</span> Puan</span>
+            </div>
+
+            <!-- Soru Sayacı -->
+            <div class="bg-sky-100 border-2 border-sky-400 px-4 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-compass text-sky-600 text-lg"></i>
+                <span class="font-bold text-sky-900 text-base sm:text-lg"><span id="questionCounter">1</span>/10</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA OYUN ALANI -->
+    <main class="w-full max-w-5xl flex-1 flex flex-col items-center justify-center my-4 relative">
+
+        <!-- 1. BAŞLANGIÇ EKRANI (START SCREEN) -->
+        <section id="startScreen" class="w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-10 text-center border-4 border-amber-400">
+            <div class="max-w-2xl mx-auto">
+                <!-- Görsel İllüstrasyon (SVG Çöl, Hurma Ağaçları ve Mekke Silüeti) -->
+                <div class="w-full h-44 sm:h-52 mb-6 rounded-2xl bg-gradient-to-b from-amber-200 via-orange-100 to-amber-300 relative overflow-hidden flex items-end justify-center shadow-inner border-2 border-amber-300">
+                    <svg viewBox="0 0 600 200" class="w-full h-full">
+                        <!-- Hilal ve Yıldız -->
+                        <path d="M485,22 A24,24 0 1,0 508,58 A19,19 0 1,1 485,22 Z" fill="#B45309" opacity="0.8"/>
+                        <polygon points="498,32 500,37 505,37 501,40 502,45 498,42 494,45 495,40 491,37 496,37" fill="#B45309" opacity="0.8"/>
+                        <!-- Kum Tepeleri -->
+                        <path d="M0,150 Q150,90 320,150 T600,140 L600,200 L0,200 Z" fill="#F59E0B"/>
+                        <path d="M0,170 Q200,120 420,170 T600,160 L600,200 L0,200 Z" fill="#D97706"/>
+                        <!-- Kâbe-i Muazzama Silüet -->
+                        <rect x="262" y="90" width="76" height="70" rx="4" fill="#1E293B" stroke="#FBBF24" stroke-width="2"/>
+                        <rect x="262" y="106" width="76" height="9" fill="#FACC15"/>
+                        <rect x="312" y="122" width="11" height="19" rx="1" fill="#FACC15"/>
+                        <!-- Hurma Ağacı Sol -->
+                        <path d="M110,165 Q105,120 115,85" stroke="#78350F" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <path d="M115,85 Q80,75 65,95 M115,85 Q85,60 60,70 M115,85 Q145,65 165,85 M115,85 Q140,55 160,65" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <!-- Hurma Ağacı Sağ -->
+                        <path d="M490,165 Q495,125 485,95" stroke="#78350F" stroke-width="7" fill="none" stroke-linecap="round"/>
+                        <path d="M485,95 Q455,85 440,100 M485,95 Q460,70 440,78 M485,95 Q515,75 530,95" stroke="#16A34A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <div class="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full text-xs font-bold text-emerald-900 shadow border border-emerald-200">
+                        <i class="fa-solid fa-camera text-emerald-600 mr-1"></i> Hareket Algılama Destekli
+                    </div>
+                </div>
+
+                <h2 class="text-2xl sm:text-4xl font-bold text-amber-950 mb-3">Mekke Yolculuğuna Hazır Mısın?</h2>
+                <p class="text-slate-700 text-base sm:text-lg mb-5 leading-relaxed">
+                    Peygamber Efendimizin (s.a.v.) dünyaya teşrif ettiği Hicaz bölgesini, Mekke'yi ve o dönemdeki toplumsal hayatı keşfetmeye başlayalım!
+                </p>
+
+                <!-- Öğrenci Adı Giriş Alanı -->
+                <div class="max-w-md mx-auto mb-6 bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+                    <label for="studentNameInput" class="block text-left text-sm font-bold text-amber-900 mb-1.5">
+                        <i class="fa-solid fa-pen-nib text-emerald-600 mr-1"></i> Adın ve Soyadın:
+                    </label>
+                    <input type="text" id="studentNameInput" placeholder="Örn: Zeynep Yılmaz (5-A)" maxlength="35"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-amber-300 focus:border-emerald-500 focus:outline-none text-slate-800 font-bold text-base bg-white shadow-inner">
+                    <p id="nameErrorMsg" class="hidden text-xs text-rose-600 font-bold text-left mt-1.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Lütfen oyuna başlamadan önce adını yaz!
+                    </p>
+                </div>
+
+                <!-- Nasıl Oynanır Kartları -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-emerald-900 text-lg">DOĞRU Cevap İçin</h3>
+                            <p class="text-sm text-emerald-700">Kafanı <strong>SOLA</strong> çevirdiğin an hemen işaretlenir!</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-rose-900 text-lg">YANLIŞ Cevap İçin</h3>
+                            <p class="text-sm text-rose-700">Kafanı <strong>SAĞA</strong> çevirdiğin an hemen işaretlenir!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Başlat Butonları -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button id="startCameraBtn" class="btn-3d w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold text-xl rounded-2xl flex items-center justify-center gap-3 cursor-pointer">
+                        <i class="fa-solid fa-video"></i>
+                        <span>Kamera ile Oyna</span>
+                    </button>
+
+                    <button id="startManualBtn" class="btn-3d w-full sm:w-auto px-6 py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                        <span>Kamerasız / Dokunmatik Oyna</span>
+                    </button>
+                </div>
+                <p id="cameraStatusMsg" class="text-xs text-slate-500 mt-3">Not: Kamera görüntünüz hiçbir yere kaydedilmez, sadece anlık hareketinizi algılar.</p>
+            </div>
+        </section>
+
+        <!-- 2. AKTİF OYUN EKRANI (GAMEPLAY SCREEN) -->
+        <section id="gameScreen" class="hidden w-full flex-col gap-4">
+
+            <!-- Soru Kartı -->
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl p-5 sm:p-7 border-4 border-amber-300 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <!-- Konu Görseli / İkon Kutusu -->
+                    <div id="questionIllustration" class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-br from-amber-100 to-orange-200 border-2 border-amber-300 flex items-center justify-center shrink-0 shadow-inner text-5xl sm:text-6xl animate-float">
+                        🏜️
+                    </div>
+
+                    <!-- Soru Metni -->
+                    <div class="flex-1 text-center md:text-left">
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
+                            <span id="topicBadge" class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider border border-amber-300">
+                                Coğrafi Konum
+                            </span>
+                            <span id="speedTimerBadge" class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-300">
+                                <i class="fa-solid fa-bolt text-amber-500"></i> Hız Bonusu: +<span id="liveSpeedBonus">10</span> Puan
+                            </span>
+                        </div>
+                        <h2 id="questionText" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 leading-snug">
+                            Soru buraya gelecek...
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Etkileşim & Kamera Alanı -->
+            <div class="grid grid-cols-12 gap-3 sm:gap-5 items-stretch">
+
+                <!-- SOL BÖLGE: DOĞRU SEÇENEĞİ -->
+                <div id="leftZone" onclick="manualAnswer(true)" class="choice-zone col-span-4 sm:col-span-3 bg-gradient-to-b from-emerald-500 to-green-600 rounded-3xl p-4 flex flex-col items-center justify-center text-white border-4 border-emerald-300 shadow-xl cursor-pointer relative overflow-hidden">
+                    <!-- Dolum Barı (Kamera ile beklerken yükselir) -->
+                    <div id="leftFill" class="absolute bottom-0 left-0 w-full bg-white/30 transition-all duration-75" style="height: 0%;"></div>
+                    
+                    <div class="relative z-10 flex flex-col items-center text-center">
+                        <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white text-emerald-600 flex items-center justify-center text-3xl sm:text-4xl font-black shadow-lg mb-2">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <span class="game-font text-xl sm:text-3xl font-bold tracking-wide">DOĞRU</span>
+                        <span class="text-xs sm:text-sm bg-emerald-800/50 px-2.5 py-1 rounded-full mt-2 font-semibold">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Sola Eğil
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ORTA BÖLGE: CANLI KAMERA VEYA GÖRSEL SAHNE -->
+                <div class="col-span-4 sm:col-span-6 bg-slate-900 rounded-3xl overflow-hidden border-4 border-amber-400 shadow-2xl relative min-h-[210px] sm:min-h-[260px] flex items-center justify-center">
+                    
+                    <!-- Canlı Video -->
+                    <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                    <!-- Hareket Analizi için Gizli Canvas -->
+                    <canvas id="motionCanvas" width="160" height="120" class="hidden"></canvas>
+
+                    <!-- Kamera Kapalıysa Gösterilecek Yedek Görsel -->
+                    <div id="noCameraFallback" class="text-center p-4 text-white flex flex-col items-center justify-center">
+                        <div class="text-5xl mb-3">🧭</div>
+                        <p class="font-bold text-amber-300 text-sm sm:text-base">Dokunmatik / Klavye Modu</p>
+                        <p class="text-xs text-slate-300 mt-1">Yanlardaki <strong>DOĞRU</strong> veya <strong>YANLIŞ</strong> kartlarına tıkla ya da klavyeden <strong>Sol / Sağ</strong> ok tuşlarını kullan!</p>
+                    </div>
+
+                    <!-- Kamera Üstü Rehber Çizgisi ve Hareket Göstergesi -->
+                    <div id="cameraOverlay" class="hidden absolute inset-0 pointer-events-none flex flex-col justify-between p-3">
+                        <div class="flex justify-between items-center text-xs font-bold text-white/90">
+                            <span class="bg-emerald-600/80 px-2 py-1 rounded-lg">◀ DOĞRU BÖLGESİ</span>
+                            <span class="bg-black/50 px-2 py-1 rounded-lg" id="motionStatusText">Hareket Bekleniyor...</span>
+                            <span class="bg-rose-600/80 px-2 py-1 rounded-lg">YANLIŞ BÖLGESİ ▶</span>
+                        </div>
+                        <!-- Orta Ayırıcı Çizgi -->
+                        <div class="w-0.5 h-full bg-white/30 border-dashed border-l border-white/50 mx-auto"></div>
+                        <!-- Hareket İmleci -->
+                        <div id="motionIndicator" class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-white shadow-lg absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-100"></div>
+                    </div>
+                </div>
+
+                <!-- SAĞ BÖLGE: YANLIŞ SEÇENEĞİ -->
+                <div id="rightZone" onclick="manualAnswer(false)" class="choice-zone col-span-4 sm:col-span-3 bg-gradient-to-b from-rose-500 to-red-600 rounded-3xl p-4 flex flex-col items-center justify-center text-white border-4 border-rose-300 shadow-xl cursor-pointer relative overflow-hidden">
+                    <!-- Dolum Barı -->
+                    <div id="rightFill" class="absolute bottom-0 left-0 w-full bg-white/30 transition-all duration-75" style="height: 0%;"></div>
+
+                    <div class="relative z-10 flex flex-col items-center text-center">
+                        <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white text-rose-600 flex items-center justify-center text-3xl sm:text-4xl font-black shadow-lg mb-2">
+                            <i class="fa-solid fa-xmark"></i>
+                        </div>
+                        <span class="game-font text-xl sm:text-3xl font-bold tracking-wide">YANLIŞ</span>
+                        <span class="text-xs sm:text-sm bg-rose-800/50 px-2.5 py-1 rounded-full mt-2 font-semibold">
+                            Sağa Eğil <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. SORU GERİ BİLDİRİM MODALI (FEEDBACK OVERLAY) -->
+        <div id="feedbackModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div id="feedbackCard" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 transform transition-all scale-100">
+                <div id="feedbackIcon" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl text-white mb-4 shadow-lg">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 id="feedbackTitle" class="text-2xl sm:text-3xl font-bold mb-1">Harika! Doğru Cevap</h3>
+                <p id="pointsEarnedBadge" class="text-sm font-extrabold text-emerald-600 mb-3">+18 Puan (10 Soru + 8 Hız Bonusu)</p>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Bilgi Notu:</p>
+                    <p id="feedbackExplanation">Açıklama metni burada yer alacak.</p>
+                </div>
+                <button id="nextQuestionBtn" class="btn-3d w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-lg rounded-2xl cursor-pointer">
+                    Sonraki Soruya Geç <i class="fa-solid fa-forward ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. OYUN SONU EKRANI (END SCREEN) -->
+        <section id="endScreen" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-10 text-center border-4 border-amber-400">
+            <div class="max-w-xl mx-auto">
+                <div id="trophyIcon" class="w-24 h-24 rounded-full bg-gradient-to-tr from-yellow-400 to-amber-500 text-white flex items-center justify-center text-5xl mx-auto mb-4 shadow-xl animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 id="endStudentTitle" class="text-3xl sm:text-4xl font-bold text-amber-900 mb-2">Tebrikler!</h2>
+                <p id="endMessage" class="text-slate-600 text-lg mb-6">Peygamberimizin doğduğu çevreyi çok iyi öğrenmişsin.</p>
+
+                <!-- İstatistik Kartları -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+                        <div class="text-xs text-amber-700 font-bold uppercase">Toplam Puan</div>
+                        <div id="finalScore" class="text-2xl sm:text-3xl font-black text-amber-900">100</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3">
+                        <div class="text-xs text-sky-700 font-bold uppercase">Ort. Hız</div>
+                        <div id="finalAvgTime" class="text-2xl sm:text-3xl font-black text-sky-700">2.4s</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3">
+                        <div class="text-xs text-emerald-700 font-bold uppercase">Doğru</div>
+                        <div id="finalCorrect" class="text-2xl sm:text-3xl font-black text-emerald-600">8</div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3">
+                        <div class="text-xs text-rose-700 font-bold uppercase">Yanlış</div>
+                        <div id="finalWrong" class="text-2xl sm:text-3xl font-black text-rose-600">2</div>
+                    </div>
+                </div>
+
+                <button id="restartBtn" class="btn-3d px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold text-xl rounded-2xl inline-flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Tekrar Oyna</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="text-center text-amber-900/80 text-xs sm:text-sm font-semibold py-2">
+        5. Sınıf Peygamberimizin Hayatı • 1. Ünite: Peygamberimizin Doğduğu Çevre
+    </footer>
+
+    <script>
+        /**
+         * 5. SINIF PEYGAMBERİMİZİN HAYATI - PEYGAMBERİMİZİN DOĞDUĞU ÇEVRE SORU HAVUZU
+         * Müfredat kazanımlarına uygun (Coğrafi yapı, Mekke, Kâbe, Cahiliye Dönemi, Sosyal ve Dini Hayat)
+         */
+        const questions = [
+            {
+                topic: "Coğrafi Konum",
+                icon: "🏜️",
+                text: "Peygamberimiz Hz. Muhammed (s.a.v.), Asya, Avrupa ve Afrika kıtalarının kesiştiği Arap Yarımadası'nda dünyaya gelmiştir.",
+                answer: true,
+                explanation: "Doğru! Arap Yarımadası; Asya, Avrupa ve Afrika kıtalarının birbirine en çok yaklaştığı stratejik bir bölgede yer alır."
+            },
+            {
+                topic: "Kutsal Şehirler",
+                icon: "🕋",
+                text: "Peygamberimizin doğduğu Mekke şehri, içerisinde Kâbe'nin bulunması sebebiyle Araplar arasında önemli bir dini merkezdi.",
+                answer: true,
+                explanation: "Doğru! Mekke, Hz. İbrahim ve Hz. İsmail tarafından inşa edilen Kâbe'ye ev sahipliği yaptığı için çok değerli bir şehirdi."
+            },
+            {
+                topic: "İklim ve Yaşam",
+                icon: "🌴",
+                text: "Arap Yarımadası'nın tamamı gür ormanlarla ve büyük nehirlerle kaplı olduğu için tarım çok gelişmişti.",
+                answer: false,
+                explanation: "Yanlış! Arap Yarımadası'nın büyük bir kısmı çöllerle kaplıdır ve iklimi kuraktır. Bu yüzden tarım sınırlıydı; insanlar daha çok ticaret ve hayvancılıkla uğraşırdı."
+            },
+            {
+                topic: "Cahiliye Dönemi",
+                icon: "⚖️",
+                text: "İslam'dan önceki dönemde Arap toplumunda adaletsizlik, putperestlik ve kabile savaşları yaygın olduğu için bu döneme 'Cahiliye Dönemi' denilmiştir.",
+                answer: true,
+                explanation: "Doğru! İnsanların hak ve hukuka uymadığı, güçlülerin zayıfları ezdiği ve putlara tapıldığı bu karanlık döneme 'Cahiliye Dönemi' adı verilir."
+            },
+            {
+                topic: "Toplumsal Yapı",
+                icon: "🏕️",
+                text: "O dönemde çölde konargöçer olarak çadırlarda yaşayan Araplara 'Medeni', şehirlerde yerleşik yaşayanlara ise 'Bedevi' denirdi.",
+                answer: false,
+                explanation: "Yanlış! Tam tersi olmalıydı: Çölde göçebe yaşayanlara 'Bedevi', şehir ve kasabalarda yerleşik yaşayanlara 'Hadari (Medeni)' denirdi."
+            },
+            {
+                topic: "Dini İnanışlar",
+                icon: "🌙",
+                text: "Peygamberimiz doğmadan önce Mekke'de insanların büyük çoğunluğu tek olan Allah'a inanıyor ve Kâbe'de hiç put bulunmuyordu.",
+                answer: false,
+                explanation: "Yanlış! O dönemde putperestlik yaygındı ve Kâbe'nin içi ve çevresi 360'a yakın putla doldurulmuştu. Az sayıda Hz. İbrahim'in dinine uyan ve tek Allah'a inanan 'Hanifler' vardı."
+            },
+            {
+                topic: "Ticaret ve Kültür",
+                icon: "🐪",
+                text: "Mekke'de kurulan 'Ukaz' gibi panayırlarda hem ticaret yapılır hem de en güzel şiirler okunarak yarışmalar düzenlenirdi.",
+                answer: true,
+                explanation: "Doğru! Mekke önemli ticaret yolları üzerindeydi. Panayırlarda ticaretin yanı sıra edebiyat ve şiir yarışmaları da yapılırdı."
+            },
+            {
+                topic: "Güzel Gelenekler",
+                icon: "🤝",
+                text: "Cahiliye Dönemi'nde kötü alışkanlıkların yanında misafirperverlik, cömertlik ve verdiği sözde durmak gibi güzel davranışlar da vardı.",
+                answer: true,
+                explanation: "Doğru! Arap toplumunda misafire ikram etmek, darda kalana yardım etmek ve sözünde durmak çok önemsenen güzel erdemlerdi."
+            },
+            {
+                topic: "Sosyal Hayat",
+                icon: "🌸",
+                text: "İslam öncesinde Mekke toplumunda kadınlara ve kız çocuklarına çok büyük değer verilir, her türlü hakları korunurdu.",
+                answer: false,
+                explanation: "Yanlış! Cahiliye Dönemi'nde kadınlara ve kız çocuklarına değer verilmez, hakları ellerinden alınırdı. Kız çocuklarına değer vermeyi ve merhameti İslam dini getirmiştir."
+            },
+            {
+                topic: "Haram Aylar",
+                icon: "🕊️",
+                text: "Kabileler arasında kan davaları ve savaşlar çok yaygın olmasına rağmen 'Haram Aylar' denilen belirli aylarda savaşmak yasaktı.",
+                answer: true,
+                explanation: "Doğru! Zilkade, Zilhicce, Muharrem ve Recep aylarında (Haram Aylar) savaş yapılmaz, insanlar güven içinde ticaret ve Kâbe ziyareti yapabilirdi."
+            }
+        ];
+
+        // Oyun Durum Değişkenleri
+        let studentName = "";
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let isAnswering = false;
+        let soundEnabled = true;
+
+        // Hız Bazlı Puanlama Değişkenleri
+        let questionStartTime = 0;
+        let speedTimerInterval = null;
+        let totalResponseSeconds = 0;
+
+        // Arka Plan İlahi Ezgisi (Tone.js Loop)
+        let ilahiLoop = null;
+        let neySynth = null;
+        let droneSynth = null;
+
+        // Kamera ve Anlık Kafa Hareketi Algılama Değişkenleri
+        let useCamera = false;
+        let videoStream = null;
+        let previousFrameData = null;
+        let motionLoopId = null;
+        let questionReadyTime = 0; // Yeni soru açıldığında yanlışlıkla önceki hareketi yakalamamak için kısa koruma
+        const HOLD_THRESHOLD = 100; // Anında tetikleme için tek adımda tamamlanır
+        const noCameraFallback = document.getElementById('noCameraFallback');
+        const cameraOverlay = document.getElementById('cameraOverlay');
+        const motionIndicator = document.getElementById('motionIndicator');
+        const motionStatusText = document.getElementById('motionStatusText');
+
+        const leftZone = document.getElementById('leftZone');
+        const rightZone = document.getElementById('rightZone');
+        const leftFill = document.getElementById('leftFill');
+        const rightFill = document.getElementById('rightFill');
+
+        /**
+         * ARKA PLAN İLAHİ EZGİSİ (Hicaz Makamı Ney & Ud Ezgisi)
+         * Huzur verici, manevi atmosfer oluşturan sürekli yumuşak ilahi melodisi
+         */
+        function startBackgroundIlahi() {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (ilahiLoop) return; // Zaten çalıyorsa tekrar başlatma
+
+                // Ney tınısını andıran nefesli yumuşak sinüs/üçgen sentezleyici
+                neySynth = new Tone.Synth({
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.25, decay: 0.4, sustain: 0.65, release: 1.2 }
+                }).toDestination();
+                neySynth.volume.value = -16;
+
+                // Arka planda derin huzur veren "Re (D3)" dem sesi
+                droneSynth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 1.5, decay: 1.0, sustain: 0.8, release: 2.0 }
+                }).toDestination();
+                droneSynth.volume.value = -26;
+                droneSynth.triggerAttack("D3");
+
+                // Geleneksel Hicaz İlahi Ezgisi Notasyon Dizisi
+                const ilahiMelody = [
+                    { note: "A4", dur: "4n" }, { note: "Bb4", dur: "8n" }, { note: "A4", dur: "8n" },
+                    { note: "G4", dur: "4n" }, { note: "F#4", dur: "4n" },
+                    { note: "G4", dur: "4n" }, { note: "A4", dur: "4n" }, { note: "G4", dur: "2n" },
+                    { note: "F#4", dur: "4n" }, { note: "G4", dur: "8n" }, { note: "F#4", dur: "8n" },
+                    { note: "Eb4", dur: "4n" }, { note: "D4", dur: "2n" },
+                    { note: "D4", dur: "4n" }, { note: "F#4", dur: "4n" }, { note: "G4", dur: "4n" }, { note: "A4", dur: "4n" },
+                    { note: "G4", dur: "4n" }, { note: "F#4", dur: "4n" }, { note: "Eb4", dur: "4n" }, { note: "D4", dur: "2n" }
+                ];
+
+                let stepIndex = 0;
+                ilahiLoop = new Tone.Loop((time) => {
+                    if (!soundEnabled) return;
+                    const current = ilahiMelody[stepIndex % ilahiMelody.length];
+                    neySynth.triggerAttackRelease(current.note, current.dur, time);
+                    stepIndex++;
+                }, "2n");
+
+                Tone.Transport.bpm.value = 76;
+                ilahiLoop.start(0);
+                Tone.Transport.start();
+            } catch (e) {
+                console.warn("Arka plan ezgisi başlatılamadı:", e);
+            }
+        }
+
+        function stopBackgroundIlahi() {
+            try {
+                if (ilahiLoop) {
+                    ilahiLoop.stop();
+                    ilahiLoop.dispose();
+                    ilahiLoop = null;
+                }
+                if (droneSynth) {
+                    droneSynth.triggerRelease();
+                    droneSynth.dispose();
+                    droneSynth = null;
+                }
+                if (neySynth) {
+                    neySynth.dispose();
+                    neySynth = null;
+                }
+                Tone.Transport.stop();
+            } catch (e) {}
+        }
+
+        /**
+         * DÖNEME ÖZGÜ HİCAZ MAKAMI SES EFEKTLERİ (Tone.js)
+         */
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+
+                // Ud / Kanun benzeri sıcak mızraplı tını
+                const oudSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.35, sustain: 0.1, release: 0.8 }
+                }).toDestination();
+                oudSynth.volume.value = -6;
+
+                if (type === 'correct') {
+                    // Hicaz makamı yükselen huzurlu nağme (Re - Mi bemol - Fa# - Sol - La)
+                    oudSynth.triggerAttackRelease("D4", "16n", now);
+                    oudSynth.triggerAttackRelease("Eb4", "16n", now + 0.09);
+                    oudSynth.triggerAttackRelease("F#4", "16n", now + 0.18);
+                    oudSynth.triggerAttackRelease("G4", "8n", now + 0.27);
+                    oudSynth.triggerAttackRelease(["D4", "A4"], "4n", now + 0.38);
+                } else if (type === 'wrong') {
+                    // Hicaz makamı yumuşak pes karar sesi (Sol - Fa# - Mi bemol - Re)
+                    oudSynth.triggerAttackRelease("G4", "8n", now);
+                    oudSynth.triggerAttackRelease("Eb4", "8n", now + 0.14);
+                    oudSynth.triggerAttackRelease("D4", "4n", now + 0.28);
+                } else if (type === 'tick') {
+                    // Hafif ahşap/ud dokunuşu
+                    oudSynth.volume.value = -16;
+                    oudSynth.triggerAttackRelease("A4", "32n", now);
+                } else if (type === 'win') {
+                    // Hicaz makamı tam seyir ve kutlama (Re - Fa# - Sol - La - Si bemol - Do - Re)
+                    const notes = ["D4", "F#4", "G4", "A4", "Bb4", "C5", "D5"];
+                    notes.forEach((note, index) => {
+                        oudSynth.triggerAttackRelease(note, "8n", now + index * 0.11);
+                    });
+                    oudSynth.triggerAttackRelease(["D4", "A4", "D5"], "2n", now + 0.8);
+                }
+            } catch (e) {
+                console.warn("Ses oynatılamadı:", e);
+            }
+        }
+
+        // Ses Aç/Kapat Butonu
+        document.getElementById('soundToggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-rose-500';
+            if (soundEnabled) {
+                startBackgroundIlahi();
+            } else {
+                stopBackgroundIlahi();
+            }
+        });
+
+        // Öğrenci Adı Doğrulama Yardımcısı
+        function validateStudentName() {
+            const input = document.getElementById('studentNameInput');
+            const errorMsg = document.getElementById('nameErrorMsg');
+            const val = input.value.trim();
+            if (!val) {
+                errorMsg.classList.remove('hidden');
+                input.classList.add('border-rose-500');
+                input.focus();
+                return false;
+            }
+            errorMsg.classList.add('hidden');
+            input.classList.remove('border-rose-500');
+            studentName = val;
+            return true;
+        }
+
+        // Kamera ile Başlatma
+        document.getElementById('startCameraBtn').addEventListener('click', async () => {
+            if (!validateStudentName()) return;
+
+            const statusMsg = document.getElementById('cameraStatusMsg');
+            statusMsg.textContent = "Kamera izni isteniyor, lütfen onaylayın...";
+            statusMsg.className = "text-sm text-amber-700 font-bold mt-3";
+
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 240, facingMode: "user" },
+                    audio: false
+                });
+                webcam.srcObject = videoStream;
+                useCamera = true;
+                startGame();
+            } catch (err) {
+                console.error("Kamera erişim hatası:", err);
+                statusMsg.textContent = "Kameraya erişilemedi (izin verilmedi veya kamera bulunamadı). Dokunmatik moda geçiliyor...";
+                statusMsg.className = "text-sm text-rose-600 font-bold mt-3";
+                setTimeout(() => {
+                    useCamera = false;
+                    startGame();
+                }, 1500);
+            }
+        });
+
+        // Kamerasız / Dokunmatik Başlatma
+        document.getElementById('startManualBtn').addEventListener('click', () => {
+            if (!validateStudentName()) return;
+            useCamera = false;
+            startGame();
+        });
+
+        // Oyunu Başlat
+        function startGame() {
+            if (Tone.context.state !== 'running') {
+                Tone.start();
+            }
+            startBackgroundIlahi();
+
+            // Öğrenci adını üst çubuğa yerleştir
+            const badge = document.getElementById('studentBadge');
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+            document.getElementById('studentNameDisplay').textContent = studentName;
+
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            totalResponseSeconds = 0;
+            updateHeaderStats();
+
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+
+            if (useCamera) {
+                webcam.classList.remove('hidden');
+                cameraOverlay.classList.remove('hidden');
+                noCameraFallback.classList.add('hidden');
+                startMotionDetection();
+            } else {
+                webcam.classList.add('hidden');
+                cameraOverlay.classList.add('hidden');
+                noCameraFallback.classList.remove('hidden');
+            }
+
+            loadQuestion();
+        }
+
+        // Soruyu Yükle
+        function loadQuestion() {
+            isAnswering = false;
+            previousFrameData = null;
+            questionReadyTime = performance.now() + 450; // Soru ekrana geldikten 0.45 sn sonra kafa hareketini algıla
+            resetHoldProgress();
+
+            const q = questions[currentQuestionIndex];
+            document.getElementById('topicBadge').textContent = q.topic;
+            document.getElementById('questionIllustration').textContent = q.icon;
+            document.getElementById('questionText').textContent = q.text;
+            updateHeaderStats();
+
+            // Hız sayacını başlat
+            questionStartTime = performance.now();
+            startLiveSpeedTimer();
+        }
+
+        // Canlı Hız Bonusu Göstergesi (İlk 2 sn +10 puan, 12 sn'ye kadar kademeli azalır)
+        function calculateCurrentSpeedBonus() {
+            const elapsedSec = (performance.now() - questionStartTime) / 1000;
+            if (elapsedSec <= 2.0) return 10;
+            const bonus = Math.max(1, Math.round(10 - (elapsedSec - 2.0) * 0.9));
+            return bonus;
+        }
+
+        function startLiveSpeedTimer() {
+            clearInterval(speedTimerInterval);
+            document.getElementById('liveSpeedBonus').textContent = "10";
+            speedTimerInterval = setInterval(() => {
+                if (isAnswering) {
+                    clearInterval(speedTimerInterval);
+                    return;
+                }
+                document.getElementById('liveSpeedBonus').textContent = calculateCurrentSpeedBonus();
+            }, 250);
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('questionCounter').textContent = `${Math.min(currentQuestionIndex + 1, questions.length)}/${questions.length}`;
+        }
+
+        function resetHoldProgress() {
+            leftFill.style.height = '0%';
+            rightFill.style.height = '0%';
+            leftZone.classList.remove('active-left');
+            rightZone.classList.remove('active-right');
+        }
+
+        /**
+         * ANINDA KAFA ÇEVİRME ALGILAMA ALGORİTMASI
+         * Bekleme/doldurma süresi olmadan kafayı sola veya sağa çevirdiğiniz an
+         * yatay hareket yönünü tespit eder ve cevabı anında işaretler.
+         */
+        function startMotionDetection() {
+            const width = motionCanvas.width;
+            const height = motionCanvas.height;
+
+            function processFrame() {
+                if (!useCamera) return;
+
+                if (webcam.readyState === webcam.HAVE_ENOUGH_DATA && !isAnswering && performance.now() > questionReadyTime) {
+                    // Videoyu aynalayarak canvas'a çiz (kullanıcı kendini ayna gibi görür)
+                    ctx.save();
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(webcam, -width, 0, width, height);
+                    ctx.restore();
+
+                    const currentFrame = ctx.getImageData(0, 0, width, height).data;
+
+                    if (previousFrameData) {
+                        let leftMotion = 0;
+                        let rightMotion = 0;
+                        let totalMotionX = 0;
+                        let totalMotionPixels = 0;
+
+                        // Baş bölgesinin bulunduğu üst-orta alanı daha hassas tara
+                        for (let y = 4; y < height - 4; y += 2) {
+                            for (let x = 4; x < width - 4; x += 2) {
+                                const i = (y * width + x) * 4;
+                                const rDiff = Math.abs(currentFrame[i] - previousFrameData[i]);
+                                const gDiff = Math.abs(currentFrame[i + 1] - previousFrameData[i + 1]);
+                                const bDiff = Math.abs(currentFrame[i + 2] - previousFrameData[i + 2]);
+                                const diff = (rDiff + gDiff + bDiff) / 3;
+
+                                if (diff > 24) {
+                                    totalMotionX += x;
+                                    totalMotionPixels++;
+
+                                    if (x < width * 0.45) {
+                                        leftMotion++;
+                                    } else if (x > width * 0.55) {
+                                        rightMotion++;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (totalMotionPixels > 12) {
+                            const avgX = totalMotionX / totalMotionPixels;
+                            const percentX = Math.max(10, Math.min(90, (avgX / width) * 100));
+                            motionIndicator.style.left = `${percentX}%`;
+                        }
+
+                        // ANINDA İŞARETLEME: Kafa sola çevrildiği an DOĞRU seçilir
+                        if (leftMotion > 32 && leftMotion > rightMotion * 1.35) {
+                            leftFill.style.height = '100%';
+                            leftZone.classList.add('active-left');
+                            motionStatusText.textContent = "SOLA ÇEVRİLDİ -> DOĞRU!";
+                            submitAnswer(true);
+                            return;
+                        }
+                        // ANINDA İŞARETLEME: Kafa sağa çevrildiği an YANLIŞ seçilir
+                        else if (rightMotion > 32 && rightMotion > leftMotion * 1.35) {
+                            rightFill.style.height = '100%';
+                            rightZone.classList.add('active-right');
+                            motionStatusText.textContent = "SAĞA ÇEVRİLDİ -> YANLIŞ!";
+                            submitAnswer(false);
+                            return;
+                        } else {
+                            motionStatusText.textContent = "Kafanı Sola veya Sağa Çevir!";
+                        }
+                    }
+
+                    previousFrameData = new Uint8ClampedArray(currentFrame);
+                } else if (webcam.readyState === webcam.HAVE_ENOUGH_DATA && !isAnswering) {
+                    // Hazırlık süresinde referans kareyi güncel tut
+                    ctx.save();
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(webcam, -width, 0, width, height);
+                    ctx.restore();
+                    previousFrameData = new Uint8ClampedArray(ctx.getImageData(0, 0, width, height).data);
+                }
+
+                motionLoopId = requestAnimationFrame(processFrame);
+            }
+
+            motionLoopId = requestAnimationFrame(processFrame);
+        }
+
+        // Dokunmatik veya Tıklama ile Cevaplama
+        function manualAnswer(userChoice) {
+            if (isAnswering) return;
+            submitAnswer(userChoice);
+        }
+
+        // Cevabı Değerlendir ve Hıza Göre Puanla
+        function submitAnswer(userChoice) {
+            if (isAnswering) return;
+            isAnswering = true;
+            clearInterval(speedTimerInterval);
+
+            const elapsedSeconds = Math.max(0.3, (performance.now() - questionStartTime) / 1000);
+            totalResponseSeconds += elapsedSeconds;
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = (userChoice === q.answer);
+
+            const feedbackCard = document.getElementById('feedbackCard');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const pointsEarnedBadge = document.getElementById('pointsEarnedBadge');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+            if (isCorrect) {
+                const speedBonus = calculateCurrentSpeedBonus();
+                const earnedPoints = 10 + speedBonus;
+                score += earnedPoints;
+                correctCount++;
+                playSound('correct');
+                createConfetti();
+
+                feedbackCard.className = "bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-emerald-500";
+                feedbackIcon.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl text-white mb-4 shadow-lg bg-emerald-500";
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                feedbackTitle.textContent = `Maşallah ${studentName}! 🌟`;
+                feedbackTitle.className = "text-2xl sm:text-3xl font-bold mb-1 text-emerald-700";
+                pointsEarnedBadge.textContent = `+${earnedPoints} Puan (10 Doğru + ${speedBonus} Hız Bonusu • ${elapsedSeconds.toFixed(1)} sn)`;
+                pointsEarnedBadge.className = "text-sm font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 inline-block px-3 py-1 rounded-full mb-3";
+            } else {
+                wrongCount++;
+                playSound('wrong');
+
+                feedbackCard.className = "bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-rose-500";
+                feedbackIcon.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl text-white mb-4 shadow-lg bg-rose-500";
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                feedbackTitle.textContent = `Bir Daha Düşünelim ${studentName}`;
+                feedbackTitle.className = "text-2xl sm:text-3xl font-bold mb-1 text-rose-700";
+                pointsEarnedBadge.textContent = `0 Puan (${elapsedSeconds.toFixed(1)} sn)`;
+                pointsEarnedBadge.className = "text-sm font-extrabold text-rose-600 bg-rose-50 border border-rose-200 inline-block px-3 py-1 rounded-full mb-3";
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+            updateHeaderStats();
+            feedbackModal.classList.remove('hidden');
+        }
+
+        // Sonraki Soruya Geçiş
+        document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+            feedbackModal.classList.add('hidden');
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                finishGame();
+            }
+        });
+
+        // Oyunu Bitir
+        function finishGame() {
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+            endScreen.classList.remove('hidden');
+
+            const avgTime = (totalResponseSeconds / questions.length).toFixed(1);
+            document.getElementById('endStudentTitle').textContent = `Tebrikler ${studentName}!`;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalAvgTime').textContent = `${avgTime}s`;
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalWrong').textContent = wrongCount;
+
+            const endMessage = document.getElementById('endMessage');
+            if (score >= 150) {
+                endMessage.textContent = "Olağanüstü hız ve bilgi! Peygamberimizin doğduğu çevreyi hem çok hızlı hem de kusursuz biliyorsun!";
+                playSound('win');
+                createConfetti();
+            } else if (score >= 90) {
+                endMessage.textContent = "Çok başarılı! Konuyu güzel kavramışsın, daha hızlı cevaplayarak rekorunu kırabilirsin.";
+                playSound('win');
+            } else {
+                endMessage.textContent = "Güzel bir başlangıç! Bilgi notlarını okuyarak tekrar denemeye ne dersin?";
+            }
+        }
+
+        // Tekrar Oyna
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            startGame();
+        });
+
+        // Kutlama Konfeti Efekti
+        function createConfetti() {
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6'];
+            for (let i = 0; i < 35; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti rounded-sm';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 2500);
+            }
+        }
+    </script>
+</body>
+</html>
